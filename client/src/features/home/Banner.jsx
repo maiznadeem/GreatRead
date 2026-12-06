@@ -100,7 +100,12 @@ export default function Banner({ onSelectTopPick }) {
                         </Typography>
                     </BannerCard>
 
-                    <BannerCard title="Top 3 Picks" centred sx={{ order: { xs: -1, lg: 0 } }}>
+                    <BannerCard
+                        title="Top 3 Picks"
+                        centred
+                        // Less side padding on large screens, so the shelf has room for all three books.
+                        sx={{ order: { xs: -1, lg: 0 }, px: { xs: 3, lg: 2.5 } }}
+                    >
                         <TopPicks onSelect={onSelectTopPick} />
                         <Typography variant="h3" component="p">
                             {monthLabel()}

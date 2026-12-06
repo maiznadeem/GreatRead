@@ -128,7 +128,7 @@ export default function Shelf() {
     return (
         <Paper variant="surface" sx={PANEL}>
             <Stack spacing={2} sx={CONTENT_SX}>
-                <Typography variant="h4" component="h2" align="center">
+                <Typography variant="h4" component="h2" align="center" sx={{ px: 5 }}>
                     {name}&apos;s Reading List
                 </Typography>
                 <Box sx={{ textAlign: "center" }}>

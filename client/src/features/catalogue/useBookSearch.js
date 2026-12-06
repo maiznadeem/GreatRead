@@ -96,6 +96,11 @@ export function useBookSearch({ scopeCategories = EMPTY, initialSearch = "" } = 
         setPage(1);
     };
 
+    const clearCategories = () => {
+        setSelectedCategories(EMPTY);
+        setPage(1);
+    };
+
     const resetFilters = () => {
         clearSearch();
         setSelectedCategories(EMPTY);
@@ -121,6 +126,7 @@ export function useBookSearch({ scopeCategories = EMPTY, initialSearch = "" } = 
         submitSearch,
         clearSearch,
         resetFilters,
+        clearCategories,
         goToPage,
         changePageSize,
         toggleCategory,

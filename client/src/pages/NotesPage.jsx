@@ -177,8 +177,8 @@ export default function NotesPage() {
                 ) : (
                     <>
                         <PagePreview previewOptions={previewOptions} setPreviewOptions={setPreviewOptions} />
-                        <Box sx={{ width: "100%", maxWidth: 1280 }}>
-                            <Typography variant="h2" sx={{ py: { xs: 2, sm: 4 } }}>
+                        <Box component="section" aria-labelledby="examples-title" sx={{ width: "100%", maxWidth: 1100 }}>
+                            <Typography id="examples-title" variant="h2" sx={{ mb: { xs: 2, sm: 3 } }}>
                                 Examples
                             </Typography>
                             <Stack spacing={3} sx={{ alignItems: "center", justifyContent: "center" }}>

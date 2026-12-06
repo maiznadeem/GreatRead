@@ -3,6 +3,7 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import amazonIcon from "../assets/links/amazon.png";
 import perlegoIcon from "../assets/links/perlego.png";
+import { CAN_HOVER } from "../theme/media";
 
 const STORES = [
     { field: "amazon", label: "Amazon", icon: amazonIcon },
@@ -24,7 +25,7 @@ export default function StoreLinks({ book, iconHeight = 16 }) {
                     rel="noopener noreferrer"
                     title={store.label}
                     aria-label={`${book.title ?? "This book"} on ${store.label}`}
-                    sx={{ display: "flex", "&:hover": { opacity: 0.8 } }}
+                    sx={{ display: "flex", [CAN_HOVER]: { "&:hover": { opacity: 0.8 } } }}
                 >
                     <Box component="img" src={store.icon} alt="" sx={{ height: iconHeight, width: "auto" }} />
                 </Link>

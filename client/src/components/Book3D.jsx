@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import { alpha } from "@mui/material/styles";
 import CoverImage from "./CoverImage";
+import { CAN_HOVER } from "../theme/media";
 
 const px = (value) => (typeof value === "number" ? `${value}px` : value);
 // Each breakpoint value of a responsive size, as px.
@@ -10,18 +11,27 @@ const toCss = (value) =>
 
 // Covers are hinged on the left and rounded on the open edge, like a hardback.
 const COVER_RADIUS = "2px 5px 5px 2px";
+// The page block sits this far inside the covers on the top, bottom and fore-edge.
+const PAGE_INSET = 3;
 
-const FACE = { position: "absolute", inset: 0, borderRadius: COVER_RADIUS };
+const FACE = { position: "absolute", inset: 0, borderRadius: COVER_RADIUS, backfaceVisibility: "hidden" };
+
+// Page edges: fine lines across the block, shaded towards the covers.
+const pagesBackground = (theme, direction) =>
+    [
+        `linear-gradient(${direction}, ${alpha(theme.palette.common.black, 0.16)}, transparent 22%, transparent 78%, ${alpha(theme.palette.common.black, 0.2)})`,
+        `repeating-linear-gradient(${direction}, ${theme.palette.background.paper} 0 1px, ${theme.palette.grey[300]} 1px 2px)`,
+    ].join(", ");
 
 /**
- * A book drawn in 3D: a lit, glossy front cover, a block of pages down the fore-edge, a back
- * cover tinted from the cover art, and a soft shadow on the floor. It is turned so the pages show,
- * and lifts and straightens on hover (or while the button around it has keyboard focus).
+ * A book drawn as a solid in 3D: a lit cover, a spine and back cover coloured from the cover art,
+ * and a block of pages on the fore-edge and top. Every book cover on the site uses this.
  *
- * Every book cover on the site uses this. `width` and `height` take px numbers or responsive
- * objects ({ xs: 128, sm: 160 }); the thickness scales with the width. `children` are drawn
- * over the cover (for example a "selected" overlay). Pass `loading` for a skeleton book, and
- * `interactive={false}` where something else animates the book (the top-picks showcase).
+ * - `width` / `height`: px numbers or responsive objects ({ xs: 128, sm: 160 }); thickness scales with width.
+ * - `tilt`: how far it is turned to show the pages; on hover (mouse only) it lifts and turns to `hoverTilt`.
+ * - `inScene`: the book joins its parent's 3D scene (the parent sets the perspective and turns it)
+ *   instead of drawing itself in its own perspective, and has no hover or floor shadow of its own.
+ * - `loading`: a skeleton book. `children` are drawn over the cover (for example a "selected" overlay).
  */
 export default function Book3D({
     src,
@@ -30,12 +40,14 @@ export default function Book3D({
     height,
     tilt = 30,
     hoverTilt = 10,
-    interactive = true,
+    inScene = false,
     loading = false,
     imageLoading,
     children,
     sx,
 }) {
+    const art = src && !loading ? `url("${src}")` : "none";
+
     return (
         <Box
             sx={[
@@ -48,34 +60,37 @@ export default function Book3D({
                     width: "var(--book-w)",
                     height: "var(--book-h)",
                     flexShrink: 0,
-                    perspective: 1000,
                 },
-                interactive && {
-                    "&:hover, .Mui-focusVisible > &": {
-                        "& > [data-book-body]": { transform: `translateY(-6px) rotateY(${-hoverTilt}deg)` },
-                        "& > [data-book-shadow]": { opacity: 0.5, transform: "scaleX(0.9)" },
+                inScene ? { transformStyle: "preserve-3d" } : { perspective: 1000 },
+                !inScene && {
+                    [CAN_HOVER]: {
+                        "&:hover > [data-book-body]": { transform: `translateY(-6px) rotateY(${-hoverTilt}deg)` },
+                        "&:hover > [data-book-shadow]": { opacity: 0.5, transform: "scaleX(0.9)" },
                     },
+                    ".Mui-focusVisible > & > [data-book-body]": { transform: `rotateY(${-hoverTilt}deg)` },
                 },
                 ...(Array.isArray(sx) ? sx : [sx]),
             ]}
         >
-            {/* Soft contact shadow on the floor; it stays flat while the book turns. */}
-            <Box
-                data-book-shadow=""
-                aria-hidden="true"
-                sx={(theme) => ({
-                    position: "absolute",
-                    left: "6%",
-                    right: "-4%",
-                    bottom: "-10px",
-                    height: "18px",
-                    borderRadius: "50%",
-                    background: `radial-gradient(ellipse at center, ${alpha(theme.palette.common.black, 0.45)} 0%, transparent 70%)`,
-                    filter: "blur(3px)",
-                    opacity: 0.8,
-                    transition: theme.transitions.create(["opacity", "transform"], { duration: theme.transitions.duration.complex }),
-                })}
-            />
+            {!inScene && (
+                // Soft contact shadow on the floor; it stays flat while the book turns.
+                <Box
+                    data-book-shadow=""
+                    aria-hidden="true"
+                    sx={(theme) => ({
+                        position: "absolute",
+                        left: "6%",
+                        right: "-4%",
+                        bottom: "-10px",
+                        height: "18px",
+                        borderRadius: "50%",
+                        background: `radial-gradient(ellipse at center, ${alpha(theme.palette.common.black, 0.45)} 0%, transparent 70%)`,
+                        filter: "blur(3px)",
+                        opacity: 0.8,
+                        transition: theme.transitions.create(["opacity", "transform"], { duration: theme.transitions.duration.complex }),
+                    })}
+                />
+            )}
             <Box
                 data-book-body=""
                 sx={(theme) => ({
@@ -88,32 +103,66 @@ export default function Book3D({
                     "@media (prefers-reduced-motion: reduce)": { transition: "none" },
                 })}
             >
-                {/* Back cover: the cover art, darkened, so the board edge matches the book's colours. */}
+                {/* Back cover: the cover art, darkened. */}
                 <Box
+                    aria-hidden="true"
                     sx={(theme) => ({
                         ...FACE,
-                        transform: "translateZ(calc(var(--book-d) / -2))",
+                        transform: "translateZ(calc(var(--book-d) / -2)) rotateY(180deg)",
                         bgcolor: "secondary.dark",
-                        backgroundImage: src && !loading ? `url("${src}")` : "none",
+                        backgroundImage: art,
                         backgroundSize: "cover",
-                        backgroundPosition: "right center",
-                        filter: "brightness(0.55) saturate(1.1)",
-                        boxShadow: `-6px 6px 18px ${alpha(theme.palette.common.black, 0.25)}`,
+                        filter: "brightness(0.5)",
+                        boxShadow: inScene ? "none" : `6px 6px 18px ${alpha(theme.palette.common.black, 0.25)}`,
                     })}
                 />
-                {/* Page block along the fore-edge: fine page lines, shaded towards the covers. */}
+                {/* Spine: the cover's left edge, stretched and shaded so it reads as a rounded spine. */}
                 <Box
+                    aria-hidden="true"
                     sx={(theme) => ({
                         position: "absolute",
-                        top: "3px",
-                        bottom: "3px",
-                        left: "calc(var(--book-w) - var(--book-d) / 2 - 3px)",
+                        top: 0,
+                        bottom: 0,
+                        left: "calc(var(--book-d) / -2)",
+                        width: "var(--book-d)",
+                        transform: "rotateY(-90deg)",
+                        backfaceVisibility: "hidden",
+                        bgcolor: "secondary.dark",
+                        backgroundImage: [
+                            `linear-gradient(90deg, ${alpha(theme.palette.common.black, 0.45)}, ${alpha(theme.palette.common.white, 0.12)} 45%, ${alpha(theme.palette.common.black, 0.35)})`,
+                            art,
+                        ].join(", "),
+                        backgroundSize: "100% 100%, calc(var(--book-w) * 4) 100%",
+                        backgroundPosition: "0 0, left center",
+                        filter: "brightness(0.8)",
+                    })}
+                />
+                {/* Pages along the fore-edge. */}
+                <Box
+                    aria-hidden="true"
+                    sx={(theme) => ({
+                        position: "absolute",
+                        top: PAGE_INSET,
+                        bottom: PAGE_INSET,
+                        left: `calc(var(--book-w) - var(--book-d) / 2 - ${PAGE_INSET}px)`,
                         width: "var(--book-d)",
                         transform: "rotateY(90deg)",
-                        background: [
-                            `linear-gradient(90deg, ${alpha(theme.palette.common.black, 0.18)}, transparent 25%, transparent 75%, ${alpha(theme.palette.common.black, 0.22)})`,
-                            `repeating-linear-gradient(90deg, ${theme.palette.background.paper} 0 1px, ${theme.palette.grey[200]} 1px 2px)`,
-                        ].join(", "),
+                        backfaceVisibility: "hidden",
+                        background: pagesBackground(theme, "90deg"),
+                    })}
+                />
+                {/* Pages along the top, seen when the camera is above the book. */}
+                <Box
+                    aria-hidden="true"
+                    sx={(theme) => ({
+                        position: "absolute",
+                        left: 1,
+                        right: PAGE_INSET,
+                        top: `calc(${PAGE_INSET}px - var(--book-d) / 2)`,
+                        height: "var(--book-d)",
+                        transform: "rotateX(90deg)",
+                        backfaceVisibility: "hidden",
+                        background: pagesBackground(theme, "180deg"),
                     })}
                 />
                 {/* Front cover. */}
