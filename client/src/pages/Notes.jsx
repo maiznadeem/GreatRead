@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Button, CircularProgress } from '@mui/material';
+import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
 import { useLocation } from 'react-router-dom';
 import SelectProduct from '../components/Product/SelectProduct';
 import Preview from '../components/Product/Preview';
 import { useNotes } from "../context/NotesContext";
+import { getPlan, needsCategoryChoice } from '../constants/plans';
 import { exampleBooks } from '../components/Product/PreviewAndExamples';
 import ExampleNote from '../components/Product/ExampleNote';
 import Slab from '../components/Slab/Slab';
@@ -21,7 +23,7 @@ const Notes = () => {
     const queryParams = new URLSearchParams(location.search);
     const sessionId = queryParams.get('id');
 
-    const { selectedButton, setSelectedButton, previewOptions, setPreviewOptions, setNotesBooks, setNotesCategories, setUrls, setUrlsLoading } = useNotes();
+    const { planId, setPlanId, plan, previewOptions, setPreviewOptions, notesCategories, setNotesBooks, setNotesCategories, setUrls, setUrlsLoading } = useNotes();
 
     const [openModal, setOpenModal] = useState(false);
     // idle | loading | preparing | ready | error
@@ -37,25 +39,26 @@ const Notes = () => {
         setAttempt((prev) => prev + 1);
     };
 
-    const handleButtonClick = (value) => {
+    // Picking the chosen plan again deselects it; a plan limited to some categories asks for them first.
+    const handlePlanClick = (id) => {
         setNotesBooks([]);
-        setSelectedButton(value === selectedButton ? null : value);
+        setPlanId(id === planId ? null : id);
         setNotesCategories([]);
-        if (value != selectedButton && value != 3) {
+        if (id !== planId && needsCategoryChoice(getPlan(id))) {
             setOpenModal(true);
         }
     };
 
     const handleModalClose = () => {
         setNotesBooks([]);
-        setSelectedButton(null);
+        setPlanId(null);
         setNotesCategories([]);
         setOpenModal(false);
     };
 
     const handleCategoryConfirm = () => {
         setOpenModal(false);
-    }
+    };
 
     useEffect(() => {
         if (!sessionId) return undefined;
@@ -78,7 +81,7 @@ const Notes = () => {
 
                 if (!data.fetchedBefore && !applied) {
                     applied = true;
-                    setSelectedButton(data.selectedButton);
+                    setPlanId(data.selectedButton);
                     setPreviewOptions(data.previewOptions);
                     setNotesBooks(data.books);
                     setNotesCategories(data.categories);
@@ -133,8 +136,8 @@ const Notes = () => {
         <section className='my-6 sm:my-20 mx-4 sm:mx-8 min-h-screen'>
             <div className='flex flex-col items-center justify-center w-full'>
                 {(paymentStatus === 'loading' || paymentStatus === 'preparing') && (
-                    <div role="status" className='flex items-center gap-3 mb-6 text-black text-center'>
-                        <CircularProgress size={24} />
+                    <div role="status" className='flex items-center gap-3 mb-6 text-center'>
+                        <CircularProgress size={20} />
                         <p>
                             {paymentStatus === 'preparing'
                                 ? 'Preparing your notes. This can take up to a minute, please keep this page open.'
@@ -143,38 +146,36 @@ const Notes = () => {
                     </div>
                 )}
                 {paymentStatus === 'error' && (
-                    <div role="alert" className='flex flex-col items-center gap-3 mb-6 text-black text-center'>
-                        <p>{paymentError}</p>
-                        <Button variant="contained" disableElevation onClick={handleRetry}
-                            sx={{ backgroundColor: "#FFA500", "&:hover": { backgroundColor: "#FFA500" } }}>
+                    <div role="alert" className='flex flex-col items-center gap-3 mb-6 text-center'>
+                        <p className='text-danger'>{paymentError}</p>
+                        <Button variant="contained" color="accent" onClick={handleRetry}>
                             Try again
                         </Button>
                     </div>
                 )}
                 <div className='w-full max-w-[700px]'>
-                    <SelectProduct selectedButton={selectedButton} handleButtonClick={handleButtonClick} />
+                    <SelectProduct planId={planId} handlePlanClick={handlePlanClick} />
                 </div>
                 <CategoriesModal openModal={openModal} handleModalClose={handleModalClose} handleCategoryConfirm={handleCategoryConfirm} />
-                { 
-                    !selectedButton ?
+                {plan ? (
+                    <div className='w-full overflow-hidden'>
+                        <Slab />
+                        {/* Keyed on the plan's scope so a new plan starts the list fresh: page 1, no leftover filters. */}
+                        <NotesBooks key={`${planId}:${notesCategories.join("|")}`} />
+                    </div>
+                ) : (
                     <>
                         <Preview previewOptions={previewOptions} setPreviewOptions={setPreviewOptions} />
-                        <div className='text-black w-full max-w-[1280px]'>
-                            <h1 className='text-left text-primary manrope-semibold text-3xl py-4 sm:py-8'>Examples</h1>
+                        <div className='w-full max-w-[1280px]'>
+                            <h2 className='text-left text-3xl font-semibold text-primary py-4 sm:py-8'>Examples</h2>
                             <div className='flex flex-col justify-center items-center gap-6'>
-                                {exampleBooks.map((book, index) => (
-                                    <ExampleNote key={index} book={book} />
+                                {exampleBooks.map((book) => (
+                                    <ExampleNote key={book.title} book={book} />
                                 ))}
                             </div>
                         </div>
                     </>
-                    : 
-                    <div className='w-full overflow-hidden'>
-                        <Slab />
-                        <NotesBooks />
-                    </div>
-                }
-
+                )}
             </div>
         </section>
     );

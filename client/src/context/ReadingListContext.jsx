@@ -1,100 +1,70 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { useSessionState } from "../hooks/useSessionState";
 
-const ReadingListContext = createContext();
+const ReadingListContext = createContext(null);
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function useReadingList() {
-    return useContext(ReadingListContext);
+    const context = useContext(ReadingListContext);
+    if (!context) throw new Error("useReadingList must be used inside ReadingListProvider");
+    return context;
 }
 
+/**
+ * The reader's reading-list goal on the home page.
+ * `details` is null until the reader finishes the form: { name, period, goal, selectionChoice }.
+ */
 export function ReadingListProvider({ children }) {
-    const [isReadingListActive, setIsReadingListActive] = useState(
-        JSON.parse(sessionStorage.getItem('isReadingListActive')) || false
-    );
-    const [name, setName] = useState('');
-    const [period, setPeriod] = useState('');
-    const [goal, setGoal] = useState('');
-    const [selectionChoice, setSelectionChoice] = useState('');
-    const [readingInfo, setReadingInfo ] = useState(false);
+    const [isOpen, setIsOpen] = useSessionState("isReadingListActive", false);
+    const [details, setDetails] = useState(null);
     const [books, setBooks] = useState([]);
     const [selectedCategories, setSelectedCategories] = useState([]);
-    const [pageRefresh, setPageRefresh] = useState(false);
-    const [contextTopPicks, setContextTopPicks] = useState(null);
+    // Set when the reader opens the list from a button, so the panel scrolls into view once it renders.
+    const scrollOnOpen = useRef(false);
 
-    useEffect(() => {
-        sessionStorage.setItem('isReadingListActive', JSON.stringify(isReadingListActive));
-    }, [isReadingListActive]);
+    const open = useCallback(() => {
+        scrollOnOpen.current = true;
+        setIsOpen(true);
+    }, [setIsOpen]);
 
-    const toggleReadingList = () => {
-        setIsReadingListActive((prevState) => !prevState);
-    };
+    const close = useCallback(() => setIsOpen(false), [setIsOpen]);
 
-    const setNameValue = (newName) => {
-        setName(newName);
-    };
+    const takeScrollRequest = useCallback(() => {
+        const requested = scrollOnOpen.current;
+        scrollOnOpen.current = false;
+        return requested;
+    }, []);
 
-    const setPeriodValue = (newPeriod) => {
-        setPeriod(newPeriod);
-    };
+    const toggleBook = useCallback((book) => {
+        setBooks((current) =>
+            current.some((item) => item._id === book._id)
+                ? current.filter((item) => item._id !== book._id)
+                : [...current, book]
+        );
+    }, []);
 
-    const setGoalValue = (newGoal) => {
-        setGoal(newGoal);
-    };
+    const removeBook = useCallback((bookId) => {
+        setBooks((current) => current.filter((item) => item._id !== bookId));
+    }, []);
 
-    const setSelectionChoiceValue = (newSelection) => {
-        setSelectionChoice(newSelection);
-    }
-
-    const setReadingInfoValue = (newValue) => {
-        setReadingInfo(newValue);
-    };
-
-    const setBooksValue = (newValue) => {
-        setBooks([...books, ...newValue]);
-    };
-
-    const updateBooksValue = (newValue) => {
-        setBooks(newValue);
-    };
-
-    const setSelectedCategoriesValue = (newValue) => {
-        setSelectedCategories(newValue);
-    };
-
-    const toggleReadingInfo = () => {
-        setReadingInfoValue((prevState) => !prevState);
-    };
-
-    const togglePageRefresh = () => {
-        setPageRefresh((prevState) => !prevState);
-    };
-
-    return (
-        <ReadingListContext.Provider value={{
-            isReadingListActive,
-            toggleReadingList,
-            name,
-            period,
-            goal,
-            selectionChoice,
-            readingInfo,
+    const value = useMemo(
+        () => ({
+            isOpen,
+            open,
+            close,
+            takeScrollRequest,
+            details,
+            setDetails,
             books,
+            setBooks,
+            toggleBook,
+            removeBook,
+            isFull: Boolean(details) && books.length >= details.goal,
             selectedCategories,
-            pageRefresh,
-            setNameValue,
-            setPeriodValue,
-            setGoalValue,
-            setSelectionChoiceValue,
-            setReadingInfoValue,
-            setBooksValue,
-            updateBooksValue,
-            setSelectedCategoriesValue,
-            contextTopPicks, 
-            setContextTopPicks,
-            toggleReadingInfo,
-            togglePageRefresh,
-        }}>
-            {children}
-        </ReadingListContext.Provider>
+            setSelectedCategories,
+        }),
+        [isOpen, open, close, takeScrollRequest, details, books, toggleBook, removeBook, selectedCategories]
     );
+
+    return <ReadingListContext.Provider value={value}>{children}</ReadingListContext.Provider>;
 }

@@ -1,128 +1,76 @@
-import { useEffect, useState } from "react";
-import { Modal, Button, LinearProgress } from "@mui/material";
-import { getCategories } from "../../utils/api";
-import Category from "../Category/Category";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+
+import CategoryChips from "../Category/CategoryChips";
+import { useCategories } from "../../hooks/useCatalog";
 import { useNotes } from "../../context/NotesContext";
 
-const CategoryStep = ({ selectedCategories, handleCategoryClick }) => {
-    const [categories, setCategories] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
+function statusText(plan, picked) {
+    if (plan.minCategories === plan.maxCategories) return `Pick ${plan.maxCategories} ${plan.maxCategories === 1 ? "category" : "categories"}.`;
+    return `Pick ${plan.minCategories} to ${plan.maxCategories} categories (${picked} picked).`;
+}
 
-    useEffect(() => {
-        setIsLoading(true);
-        getCategories()
-            .then((data) => {
-                setCategories(data);
-                setIsLoading(false);
-            })
-            .catch((error) => {
-                console.error(error.message);
-                setIsLoading(false);
-            });
-    }, []);
+// The chips. Lives inside the dialog, so it mounts on each open and a failed load is retried.
+function CategoryPicker({ selected, onToggle, isDisabled }) {
+    const { categories, isLoading, error } = useCategories();
 
+    if (error) {
+        return (
+            <p role="alert" className="text-danger">
+                We couldn&apos;t load the categories. Please close this and try again.
+            </p>
+        );
+    }
     return (
-        <div className="flex items-start justify-center max-h-[500px] overflow-y-auto">
-            {isLoading ? (
-                <div className="flex justify-center items-center w-1/3 min-w-[200px]">
-                    <LinearProgress
-                        sx={{
-                            width: "100%",
-                            backgroundColor: "#cca170",
-                            "& .MuiLinearProgress-bar": {
-                                backgroundColor: "#8D5E20",
-                            },
-                        }}
-                    />
-                </div>
-            ) : (
-                <div className="flex flex-wrap gap-2">
-                    {categories.map((category) => (
-                        <div key={category._id} className="shrink-0">
-                            <Category
-                                isBookLoading={false}
-                                category={category}
-                                isActive={selectedCategories.includes(
-                                    category.name
-                                )}
-                                handleCategoryClick={handleCategoryClick}
-                            />
-                        </div>
-                    ))}
-                </div>
-            )}
-        </div>
+        <CategoryChips
+            categories={categories}
+            isLoading={isLoading}
+            selected={selected}
+            onToggle={onToggle}
+            isDisabled={isDisabled}
+            label="Categories for your plan"
+            className="pt-2"
+        />
     );
-};
+}
 
-const CategoriesModal = ({
-    openModal,
-    handleModalClose,
-    handleCategoryConfirm,
-}) => {
+// Lets the buyer choose the categories their plan covers.
+const CategoriesModal = ({ openModal, handleModalClose, handleCategoryConfirm }) => {
+    const { plan, notesCategories, setNotesCategories } = useNotes();
 
-    const { selectedButton, notesCategories, setNotesCategories } = useNotes();
-    const [statusText, setStatusText] = useState("Is this correct?");
-    const [maxUniqueCategoryLimit, setMaxUniqueCategoryLimit] = useState(1);
+    if (!plan) return null;
 
-    const handleCategoryClick = (categoryName) => {
-        let maxUniqueCategoryLimit = 1;
-        if (selectedButton === 2) maxUniqueCategoryLimit = 3;
-        else if (selectedButton == 3) maxUniqueCategoryLimit = Infinity;
+    const picked = notesCategories.length;
+    const canConfirm = picked >= plan.minCategories;
 
-        if (notesCategories.includes(categoryName)) {
-            setNotesCategories((prevActiveCategories) =>
-                prevActiveCategories.filter((cat) => cat !== categoryName)
-            );
-        } else if (notesCategories.length < maxUniqueCategoryLimit) {
-            setNotesCategories((prevActiveCategories) => [
-                ...prevActiveCategories,
-                categoryName,
-            ]);
-        }
+    const toggleCategory = (name) => {
+        setNotesCategories((current) => {
+            if (current.includes(name)) return current.filter((item) => item !== name);
+            return current.length < plan.maxCategories ? [...current, name] : current;
+        });
     };
 
-    const handleConfirm = () => {
-        if (notesCategories.length >= maxUniqueCategoryLimit) {
-            handleCategoryConfirm();
-        }
-    };
-
-    useEffect(() => {
-        if (selectedButton === 2) setMaxUniqueCategoryLimit(3);
-        else if (selectedButton === 3) setMaxUniqueCategoryLimit(Infinity);
-        else setMaxUniqueCategoryLimit(1);
-        if (notesCategories.length < maxUniqueCategoryLimit) {
-            setStatusText(`Select at least ${maxUniqueCategoryLimit} ${maxUniqueCategoryLimit == 1 ? 'category.' : 'categories.' }`);
-        } else {
-            setStatusText("Limit reached. Choose a different plan to add more categories.");
-        }
-    }, [selectedButton, notesCategories, maxUniqueCategoryLimit]);
+    const isDisabled = (category) => picked >= plan.maxCategories && !notesCategories.includes(category.name);
 
     return (
-        <Modal
-            open={openModal}
-            onClose={handleModalClose}
-            style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-            }}
-        >
-            <div className="bg-footer px-8 py-8 rounded-xl lg:max-w-[1000px] m-4 sm:m-8 flex flex-col justify-center items-center gap-4">
-                <CategoryStep
-                    selectedCategories={notesCategories}
-                    handleCategoryClick={handleCategoryClick}
-                />
-                <p className={notesCategories.length < maxUniqueCategoryLimit ? "text-red-500" : "text-black"}>{statusText}</p>
-                <div className="flex gap-4">
-                    <Button onClick={handleConfirm} variant="contained">
-                        Confirm
-                    </Button>
-                    <Button onClick={handleModalClose}>Cancel</Button>
-                </div>
-            </div>
-        </Modal>
+        <Dialog open={openModal} onClose={handleModalClose} maxWidth="md" fullWidth aria-labelledby="categories-title">
+            <DialogTitle id="categories-title">Choose your categories</DialogTitle>
+            <DialogContent className="flex flex-col items-center gap-4">
+                <CategoryPicker selected={notesCategories} onToggle={toggleCategory} isDisabled={isDisabled} />
+                <p role="status" className={canConfirm ? "text-muted" : "font-semibold text-danger"}>
+                    {statusText(plan, picked)}
+                </p>
+            </DialogContent>
+            <DialogActions className="justify-center pb-4">
+                <Button variant="contained" disabled={!canConfirm} onClick={handleCategoryConfirm}>
+                    Confirm
+                </Button>
+                <Button onClick={handleModalClose}>Cancel</Button>
+            </DialogActions>
+        </Dialog>
     );
 };
 

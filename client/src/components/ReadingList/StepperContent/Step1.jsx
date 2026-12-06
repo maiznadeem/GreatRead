@@ -1,19 +1,25 @@
-
-const Step1 = ({ name, handleNameChange }) => {
+export default function Step1({ name, onNameChange }) {
     return (
-        <div className="step-content">
-            <div className='flex flex-col items-center gap-4 py-4 sm:py-8'>
-                <p className='text-black text-center text-xl sm:text-2xl manrope-semibold'>{ name.trim() !== "" ? `Hi, ${name}` : "Create your reading goal"}</p>
-                <input
-                    type="text"
-                    className='bg-white border-gray-400 border sm:py-2 sm:px-4 px-3 py-2 w-[80%] sm:w-[70%] max-w-[400px] text-md sm:text-md manrope-regular text-black rounded-md focus:outline-hidden focus:ring-2 focus:ring-primary/50'
-                    placeholder='Enter your name...'
-                    onChange={handleNameChange}
-                />
-                <p className='text-black text-center text-sm sm:text-md manrope-regular max-w-[500px]'>You will be able to download it as a PDF and/or share it on your LinkedIn.</p>
-            </div>
-        </div>
-    )
+        <>
+            <h2 className="text-center text-xl font-semibold text-ink sm:text-2xl">
+                {name.trim() !== "" ? `Hi, ${name}` : "Create your reading goal"}
+            </h2>
+            <label htmlFor="reading-list-name" className="sr-only">
+                Your name
+            </label>
+            <input
+                id="reading-list-name"
+                type="text"
+                autoFocus
+                autoComplete="given-name"
+                value={name}
+                onChange={(event) => onNameChange(event.target.value)}
+                placeholder="Enter your name..."
+                className="w-[80%] max-w-[400px] rounded-md border border-muted bg-white px-3 py-2 text-ink focus:outline-hidden focus:ring-2 focus:ring-primary/50 sm:w-[70%] sm:px-4"
+            />
+            <p className="max-w-[500px] text-center text-sm text-ink">
+                You will be able to download it as a PDF and/or share it on your LinkedIn.
+            </p>
+        </>
+    );
 }
-
-export default Step1

@@ -1,71 +1,38 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import GlobalStyles from "@mui/material/GlobalStyles";
+import { StyledEngineProvider, ThemeProvider } from "@mui/material/styles";
 
-import './App.css';
+import theme from "./theme/theme";
+import { ReadingListProvider } from "./context/ReadingListContext";
+import { NotesProvider } from "./context/NotesContext";
+import Layout from "./components/Layout";
+import HomePage from "./pages/HomePage";
+import Notes from "./pages/Notes";
+import NotFound from "./pages/NotFound";
 
-import { ReadingListProvider } from './context/ReadingListContext';
-import { NotesProvider } from './context/NotesContext';
-import Layout from './components/Layout';
-import HomePage from './pages/HomePage';
-import Notes from './pages/Notes';
+const CSS_LAYER_ORDER = "@layer theme, base, mui, components, utilities;";
 
-function App() {
-
-    const theme = createTheme({
-        palette: {
-            primary: {
-                main: '#956829',
-            },
-            error: {
-                main: '#CC0000',
-            },
-            customOrange: {
-                main: '#FFA500',
-            },
-        },
-        typography: {
-            allVariants: {
-                fontFamily: 'Manrope',
-            },
-        },
-        components: {
-            MuiTooltip: {
-                styleOverrides: {
-                    tooltip: {
-                        fontFamily: 'Manrope',
-                        fontSize: 12,
-                        backgroundColor: 'white',
-                        color: 'black',
-                        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.2)',
-                    },
-                },
-            },
-        },
-    });
-
+export default function App() {
+    // enableCssLayer puts MUI's styles in the `mui` layer so Tailwind utility classes can override
+    // them. MUI injects its styles at the top of <head>, so the layer order is declared here, first.
     return (
-        <ThemeProvider theme={theme}>
-            <ReadingListProvider>
-                <NotesProvider>
-                    <BrowserRouter>
-                        <Routes>
-                            <Route
-                                path="/"
-                                element={<Layout />}
-                            >
-                                <Route index element={<HomePage />} />
-                                <Route path="notes" element={<Notes />} />
-                            </Route>
-                            <Route
-                                path="*"
-                                element={<div className='text-black text-center'>404 NOT FOUND</div>}
-                            />
-                        </Routes>
-                    </BrowserRouter>
-                </NotesProvider>
-            </ReadingListProvider>
-        </ThemeProvider>
+        <StyledEngineProvider enableCssLayer>
+            <GlobalStyles styles={CSS_LAYER_ORDER} />
+            <ThemeProvider theme={theme}>
+                <ReadingListProvider>
+                    <NotesProvider>
+                        <BrowserRouter>
+                            <Routes>
+                                <Route path="/" element={<Layout />}>
+                                    <Route index element={<HomePage />} />
+                                    <Route path="notes" element={<Notes />} />
+                                    <Route path="*" element={<NotFound />} />
+                                </Route>
+                            </Routes>
+                        </BrowserRouter>
+                    </NotesProvider>
+                </ReadingListProvider>
+            </ThemeProvider>
+        </StyledEngineProvider>
     );
 }
-
-export default App;

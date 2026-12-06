@@ -1,64 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useState } from "react";
+import { AnimatePresence } from "motion/react";
+import Fab from "@mui/material/Fab";
+import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 
-import Banner from '../components/Banner/Banner';
-import Books from '../components/Books/Books';
-import ReadingList from '../components/ReadingList/ReadingList';
-import { useReadingList } from '../context/ReadingListContext';
-import { Button } from '@mui/material';
-import AutoStoriesIcon from '@mui/icons-material/AutoStories';
-import ReadingListModal from '../components/ReadingList/ReadingListModal';
+import Banner from "../components/Banner/Banner";
+import Books from "../components/Books/Books";
+import ReadingList from "../components/ReadingList/ReadingList";
+import ReadingListModal from "../components/ReadingList/ReadingListModal";
+import { useReadingList } from "../context/ReadingListContext";
 
-const HomePage = () => {
+export default function HomePage() {
+    const { isOpen, details } = useReadingList();
+    const [shelfOpen, setShelfOpen] = useState(false);
+    // Picking a top pick searches the catalogue for it; the key remounts the list with that search.
+    const [catalogue, setCatalogue] = useState({ key: 0, search: "" });
 
-    const { isReadingListActive, readingInfo } = useReadingList();
-    const [mount, setMount] = useState(isReadingListActive);
-    const [modalOpen, setModalOpen] = useState(false);
-    const handleOpen = () => setModalOpen(true);
-    const handleClose = () => setModalOpen(false);
-
-    useEffect(() => {
-        if (!isReadingListActive) {
-            const delay = setTimeout(() => {
-                setMount(false);
-            }, 200);
-            return () => clearTimeout(delay);
-        }
-        else {
-            setMount(true);
-        }
-    }, [isReadingListActive]);
+    const handleSelectTopPick = (book) => {
+        setCatalogue((current) => ({ key: current.key + 1, search: book.title }));
+        // The list container stays mounted at the same spot while it reloads, so scroll now.
+        document.getElementById("booksection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
 
     return (
-        <section className='px-4 pt-2 sm:pt-6 sm:px-8'>
-            <Banner />
-            {mount && <ReadingList />}
-            <Books />
-            {readingInfo && isReadingListActive && (
+        <div className="px-4 pt-2 sm:px-8 sm:pt-6">
+            <Banner onSelectTopPick={handleSelectTopPick} />
+            <AnimatePresence>{isOpen && <ReadingList key="reading-list" />}</AnimatePresence>
+            <Books key={catalogue.key} initialSearch={catalogue.search} />
+            {isOpen && details && (
                 <>
-                    <Button variant="contained"
-                        sx={{
-                            color: 'white',
-                            backgroundColor: '#956829',
-                            height: 60,
-                            width: 60,
-                            borderRadius: '50%',
-                            position: 'fixed',
-                            bottom: 20,
-                            right: 20,
-                            zIndex: 1000,
-                            '&:hover': {
-                                backgroundColor: '#8D5E20',
-                            }
-                        }}
-                        onClick={handleOpen}
+                    <Fab
+                        color="primary"
+                        aria-label="Show your shelf"
+                        onClick={() => setShelfOpen(true)}
+                        sx={{ position: "fixed", right: 20, bottom: 20, width: 60, height: 60 }}
                     >
                         <AutoStoriesIcon />
-                    </Button>
-                    <ReadingListModal open={modalOpen} handleClose={handleClose} />
+                    </Fab>
+                    <ReadingListModal open={shelfOpen} onClose={() => setShelfOpen(false)} />
                 </>
             )}
-        </section>
+        </div>
     );
-};
-
-export default HomePage;
+}
