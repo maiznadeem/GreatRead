@@ -21,7 +21,8 @@ const titleCase = (text) =>
         .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
         .join(" ");
 
-const STEP_SX = { alignItems: "center", py: { xs: 2, sm: 4 } };
+// Side padding keeps the questions clear of the panel's close button.
+const STEP_SX = { alignItems: "center", py: { xs: 2, sm: 4 }, px: { xs: 3, sm: 5 } };
 const ARROW_SX = { p: 0, "&.Mui-disabled": { opacity: 0.4 } };
 const ARROW_ICON_SX = { width: 32, height: 32 };
 

@@ -31,6 +31,8 @@ const theme = createTheme({
         divider: alpha(BRAND, 0.25),
         // The category labels drawn on the miniature notes page (they mirror the generated document).
         previewLabel: { first: "#EF6C00", second: "#1976D2" },
+        // The top-picks shelf.
+        wood: { light: "#B7834F", main: "#8C5B2F", dark: "#5B3A1D" },
     },
     shape: { borderRadius: 8 },
     typography: {
@@ -127,8 +129,30 @@ const theme = createTheme({
         MuiOutlinedInput: {
             styleOverrides: { root: ({ theme: t }) => ({ backgroundColor: t.vars.palette.background.paper }) },
         },
+        MuiPagination: {
+            defaultProps: { color: "primary", shape: "rounded", variant: "outlined" },
+        },
         MuiPaginationItem: {
-            styleOverrides: { root: { fontWeight: 600 } },
+            styleOverrides: {
+                root: { fontWeight: 600 },
+                outlined: ({ theme: t }) => ({
+                    backgroundColor: t.vars.palette.background.paper,
+                    borderColor: t.vars.palette.divider,
+                    "&.Mui-selected": {
+                        backgroundColor: t.vars.palette.primary.main,
+                        borderColor: t.vars.palette.primary.main,
+                        color: t.vars.palette.primary.contrastText,
+                    },
+                    "@media (hover: hover)": {
+                        "&.Mui-selected:hover": { backgroundColor: t.vars.palette.primary.dark },
+                    },
+                }),
+                // The "…" gap isn't a button; keep it plain.
+                ellipsis: { border: 0, backgroundColor: "transparent" },
+            },
+        },
+        MuiSwitch: {
+            defaultProps: { color: "primary" },
         },
         MuiTooltip: {
             styleOverrides: {

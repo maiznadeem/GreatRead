@@ -9,6 +9,21 @@ const LAYOUTS = {
     wrap: { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 1 },
     // One row that scrolls sideways (the reading-list shelf).
     scroll: { display: "flex", gap: 1, overflowX: "auto", pb: 0.5 },
+    // A swipeable row on phones (a wall of 40+ wrapped chips pushes the books off screen),
+    // wrapped rows from md up. The row bleeds to the screen edges and fades out at them.
+    adaptive: {
+        display: "flex",
+        gap: 1,
+        flexWrap: { xs: "nowrap", md: "wrap" },
+        justifyContent: { md: "center" },
+        overflowX: { xs: "auto", md: "visible" },
+        // Cancels the page and catalogue side padding (2 + 2) so the row runs edge to edge.
+        mx: { xs: -4, md: 0 },
+        px: { xs: 4, md: 0 },
+        pb: { xs: 0.5, md: 0 },
+        scrollbarWidth: { xs: "none", md: "auto" },
+        maskImage: { xs: "linear-gradient(90deg, transparent, black 16px, black calc(100% - 24px), transparent)", md: "none" },
+    },
 };
 
 function CategoryIcon({ category, selected, className }) {

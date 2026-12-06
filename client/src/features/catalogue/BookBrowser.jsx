@@ -1,11 +1,11 @@
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
 import Pagination from "@mui/material/Pagination";
+import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -89,55 +89,84 @@ function emptyMessage(searchTerm, filtered) {
     return "No books in these categories yet. Try including more categories.";
 }
 
-function ListFooter({ search }) {
+const formatCount = (count) => count.toLocaleString("en-GB");
+
+function PageSizePicker({ value, onChange }) {
+    const id = useId();
+    return (
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+            <Typography component="label" htmlFor={id} variant="body2" color="text.secondary">
+                Per page
+            </Typography>
+            <Select
+                id={id}
+                size="small"
+                value={value}
+                onChange={(event) => onChange(Number(event.target.value))}
+                sx={{ minWidth: 76, "& .MuiSelect-select": { py: 0.75, fontWeight: 600 } }}
+            >
+                {PAGE_SIZES.map((size) => (
+                    <MenuItem key={size} value={size}>
+                        {size}
+                    </MenuItem>
+                ))}
+            </Select>
+        </Stack>
+    );
+}
+
+// Results count, pages and page size in one bar. On phones the pages sit on their own row.
+function ListToolbar({ search }) {
     const compact = useMediaQuery((theme) => theme.breakpoints.down("sm"));
     const { page, pageSize, totalCount, isLoading, error } = search;
     const pageCount = Math.ceil(totalCount / pageSize);
     const first = (page - 1) * pageSize + 1;
     const last = Math.min(page * pageSize, totalCount);
+    if (error) return null;
 
     return (
-        <Stack spacing={2} sx={{ alignItems: "center" }}>
-            <Divider flexItem />
-            {pageCount > 1 && (
-                <Pagination
-                    count={pageCount}
-                    page={page}
-                    onChange={(_, value) => search.goToPage(value)}
-                    disabled={isLoading}
-                    color="primary"
-                    shape="rounded"
-                    size={compact ? "small" : "medium"}
-                    siblingCount={compact ? 0 : 1}
-                    showFirstButton={!compact}
-                    showLastButton={!compact}
-                />
-            )}
-            <Stack
-                direction="row"
-                sx={{ flexWrap: "wrap", alignItems: "center", justifyContent: "center", columnGap: 3, rowGap: 1 }}
-            >
-                {totalCount > 0 && !error && (
-                    <Typography variant="subtitle2" color="text.secondary">
-                        Showing {first}–{last} of {totalCount} books
-                    </Typography>
+        <Box
+            component="nav"
+            aria-label="Book pages"
+            sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr auto", md: "1fr auto 1fr" },
+                gridTemplateAreas: { xs: '"pages pages" "count size"', md: '"count pages size"' },
+                alignItems: "center",
+                rowGap: 2,
+                columnGap: 2,
+                pt: 3,
+                borderTop: 1,
+                borderColor: "divider",
+            }}
+        >
+            <Typography variant="body2" color="text.secondary" sx={{ gridArea: "count" }}>
+                {totalCount > 0 && (
+                    <>
+                        <Box component="span" sx={{ color: "text.primary", fontWeight: 600 }}>
+                            {formatCount(first)}–{formatCount(last)}
+                        </Box>{" "}
+                        of {formatCount(totalCount)} books
+                    </>
                 )}
-                <TextField
-                    select
-                    size="small"
-                    label="Books per page"
-                    value={pageSize}
-                    onChange={(event) => search.changePageSize(Number(event.target.value))}
-                    sx={{ minWidth: 140 }}
-                >
-                    {PAGE_SIZES.map((size) => (
-                        <MenuItem key={size} value={size}>
-                            {size}
-                        </MenuItem>
-                    ))}
-                </TextField>
-            </Stack>
-        </Stack>
+            </Typography>
+            <Box sx={{ gridArea: "pages", display: "flex", justifyContent: "center" }}>
+                {pageCount > 1 && (
+                    <Pagination
+                        count={pageCount}
+                        page={page}
+                        onChange={(_, value) => search.goToPage(value)}
+                        disabled={isLoading}
+                        // Full-size buttons on phones too (finger-sized); fewer neighbours keep them on one row.
+                        siblingCount={compact ? 0 : 1}
+                        boundaryCount={1}
+                    />
+                )}
+            </Box>
+            <Box sx={{ gridArea: "size", justifySelf: "end" }}>
+                <PageSizePicker value={pageSize} onChange={search.changePageSize} />
+            </Box>
+        </Box>
     );
 }
 
@@ -187,13 +216,21 @@ export default function BookBrowser({ search, categories, categoriesLoading, ren
                 isLoading={categoriesLoading}
                 selected={selectedCategories}
                 onToggle={state.toggleCategory}
+                layout="adaptive"
             />
-            <SearchField
-                value={state.searchInput}
-                onChange={state.setSearchInput}
-                onSubmit={state.submitSearch}
-                onClear={state.clearSearch}
-            />
+            <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+                <SearchField
+                    value={state.searchInput}
+                    onChange={state.setSearchInput}
+                    onSubmit={state.submitSearch}
+                    onClear={state.clearSearch}
+                />
+                {selectedCategories.length > 0 && (
+                    <Button variant="text" onClick={state.clearCategories} sx={{ flexShrink: 0 }}>
+                        Clear {selectedCategories.length === 1 ? "filter" : `${selectedCategories.length} filters`}
+                    </Button>
+                )}
+            </Stack>
             <Box
                 id={listId}
                 ref={attachList}
@@ -208,7 +245,7 @@ export default function BookBrowser({ search, categories, categoriesLoading, ren
             >
                 {content}
             </Box>
-            <ListFooter search={state} />
+            <ListToolbar search={state} />
         </Stack>
     );
 }
