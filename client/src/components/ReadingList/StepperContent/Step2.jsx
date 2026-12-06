@@ -1,60 +1,26 @@
+import ChoiceGroup from "../../ui/ChoiceGroup";
 
-const Step2 = ({ name, selectedTimePeriod, setSelectedTimePeriod }) => {
+const PERIODS = [
+    { value: "1 week", label: "1 Week" },
+    { value: "1 month", label: "1 Month" },
+    { value: "6 months", label: "6 Months" },
+    { value: "1 year", label: "1 Year" },
+];
+
+export default function Step2({ name, period, onPeriodChange }) {
     return (
-        <div className="step-content">
-            <div className='flex flex-col items-center gap-4 py-4 sm:py-8'>
-                <p className='text-black text-center text-xl sm:text-2xl manrope-semibold'>
-                    Hi {name}, what is the time period for your reading list goal?
-                </p>
-                <div className="flex flex-wrap w-full gap-2 justify-center max-w-[230px]">
-                    <div className="flex flex-col items-center w-[48%] gap-2">
-                        <label className={`button-label rounded-md w-full py-2 px-4 text-sm text-center shadow-md cursor-pointer transition-all ease-in-out ${selectedTimePeriod === '1 week' ? 'bg-primary text-white' : 'bg-white text-black'}`}>
-                            <input
-                                type="radio"
-                                name="timePeriod"
-                                value="1 week"
-                                className="hidden"
-                                onChange={() => setSelectedTimePeriod('1 week')}
-                            />
-                            <div className="button-radio manrope-regular">1 Week</div>
-                        </label>
-                        <label className={`button-label rounded-md w-full py-2 px-4 text-sm text-center shadow-md cursor-pointer transition-all ease-in-out ${selectedTimePeriod === '1 month' ? 'bg-primary text-white' : 'bg-white text-black'}`}>
-                            <input
-                                type="radio"
-                                name="timePeriod"
-                                value="1 month"
-                                className="hidden"
-                                onChange={() => setSelectedTimePeriod('1 month')}
-                            />
-                            <div className="button-radio manrope-regular">1 Month</div>
-                        </label>
-                    </div>
-                    <div className="flex flex-col items-center gap-2 w-[48%]">
-                        <label className={`button-label rounded-md w-full py-2 px-4 text-sm text-center shadow-md cursor-pointer transition-all ease-in-out ${selectedTimePeriod === '6 months' ? 'bg-primary text-white' : 'bg-white text-black'}`}>
-                            <input
-                                type="radio"
-                                name="timePeriod"
-                                value="6 months"
-                                className="hidden"
-                                onChange={() => setSelectedTimePeriod('6 months')}
-                            />
-                            <div className="button-radio manrope-regular">6 Months</div>
-                        </label>
-                        <label className={`button-label rounded-md w-full py-2 px-4 text-sm text-center shadow-md cursor-pointer transition-all ease-in-out ${selectedTimePeriod === '1 year' ? 'bg-primary text-white' : 'bg-white text-black'}`}>
-                            <input
-                                type="radio"
-                                name="timePeriod"
-                                value="1 year"
-                                className="hidden"
-                                onChange={() => setSelectedTimePeriod('1 year')}
-                            />
-                            <div className="button-radio manrope-regular">1 Year</div>
-                        </label>
-                    </div>
-                </div>
-            </div>
-        </div>
-    )
+        <>
+            <h2 className="text-center text-xl font-semibold text-ink sm:text-2xl">
+                Hi {name}, what is the time period for your reading list goal?
+            </h2>
+            <ChoiceGroup
+                name="timePeriod"
+                label="Time period"
+                options={PERIODS}
+                value={period}
+                onChange={onPeriodChange}
+                className="w-full max-w-[230px] grid-cols-2"
+            />
+        </>
+    );
 }
-
-export default Step2

@@ -1,41 +1,45 @@
+/* MUI's styles sit in the `mui` layer (see App.jsx), between Tailwind's base and utilities,
+   so a Tailwind class on an MUI component wins over MUI's own styling. */
+@layer theme, base, mui, components, utilities;
 @import 'tailwindcss';
 
+/* Colours come from the MUI theme (src/theme/theme.js), which publishes them as CSS variables.
+   `inline` makes each utility read the variable directly, so there is one source of truth. */
+@theme inline {
+    --color-primary: var(--mui-palette-primary-main);
+    --color-primary-dark: var(--mui-palette-primary-dark);
+    --color-primary-light: var(--mui-palette-primary-light);
+    --color-secondary: var(--mui-palette-secondary-main);
+    --color-accent: var(--mui-palette-accent-main);
+    --color-canvas: var(--mui-palette-background-default);
+    --color-surface: var(--mui-palette-surface-main);
+    --color-surface-dark: var(--mui-palette-surface-dark);
+    --color-ink: var(--mui-palette-text-primary);
+    --color-muted: var(--mui-palette-text-secondary);
+    --color-danger: var(--mui-palette-error-main);
+}
+
 @theme {
-    --color-primary: #956829;
-    --color-primaryDark: #8D5E20;
-    --color-secondary: #623A06;
-    --color-backgroundPrimary: #FFF8EC;
-    --color-footer: #F2EADF;
+    /* Keep in step with FONT_FAMILY in src/theme/theme.js. */
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
 
     --breakpoint-custxs: 350px;
     --breakpoint-custsm: 800px;
     --breakpoint-custmd: 950px;
     --breakpoint-custlg: 1100px;
     --breakpoint-xl2: 1900px;
-}
 
-@utility scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: #956829 white;
-}
+    --animate-shimmer: shimmer 1.6s ease-in-out infinite;
 
-@utility scrollbar-webkit {
-    &::-webkit-scrollbar {
-        height: 8px;
-        width: 8px;
-    }
-    &::-webkit-scrollbar-track {
-        background: white;
-    }
-    &::-webkit-scrollbar-thumb {
-        background-color: #956829;
-        border-radius: 20px;
-        border: 1px solid white;
+    @keyframes shimmer {
+        100% {
+            transform: translateX(100%);
+        }
     }
 }
 
-/* Tailwind v4 defaults differ from v3: keep the v3 border color, button cursor and placeholder color. */
 @layer base {
+    /* Tailwind v4 defaults differ from v3: keep the v3 border colour, button cursor and placeholder colour. */
     *, ::after, ::before, ::backdrop, ::file-selector-button {
         border-color: var(--color-gray-200, currentcolor);
     }
@@ -45,84 +49,49 @@
     input::placeholder, textarea::placeholder {
         color: var(--color-gray-400);
     }
-}
 
-.manrope-semibold {
-    font-family: 'Manrope', sans-serif;
-    font-weight: 600;
-}
-
-.manrope-regular {
-    font-family: 'Manrope', sans-serif;
-    font-weight: 400;
-}
-
-:root {
-    font-family: 'Manrope', sans-serif;
-    line-height: 1.5;
-    font-weight: 400;
-
-    color-scheme: light dark;
-    color: rgba(255, 255, 255, 0.87);
-    background-color: #242424;
-
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    -webkit-text-size-adjust: 100%;
-}
-
-#root {
-    width: 100%;
-}
-
-@layer base {
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    scroll-behavior: smooth;
-    -webkit-tap-highlight-color: transparent;
-}
-}
-
-body {
-    font-family: 'Manrope', sans-serif;
-    display: flex;
-    place-items: center;
-    min-width: 320px;
-    min-height: 100vh;
-}
-
-@media (min-width: 640px) {
-    .header-container {
-        position: relative;
+    html {
+        color-scheme: light;
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
     }
 
-    .header-container::before {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        height: 3px;
-        background-color: #8D5E20;
-        left: 2.5%;
-        width: 50%;
+    body {
+        min-width: 320px;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background-color: var(--color-canvas);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
     }
 }
 
-@media (max-width: 639px) {
-    .header-container {
-        position: relative;
+@utility scrollbar-themed {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) transparent;
+
+    &::-webkit-scrollbar {
+        height: 8px;
+        width: 8px;
     }
-    .header-container::before {
-        content: '';
-        position: absolute;
-        bottom: 12px;
-        height: 2px;
-        background-color: #8D5E20;
-        left: 4.5%;
-        width: 50%;
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+        background-color: var(--color-primary);
+        border-radius: 20px;
     }
 }
 

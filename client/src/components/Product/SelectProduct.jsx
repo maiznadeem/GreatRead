@@ -1,67 +1,34 @@
-import MuiToggleButton from "@mui/material/ToggleButton";
-import { styled } from "@mui/material/styles";
+import { PLAN_LIST } from "../../constants/plans";
 
-const ToggleButton = styled(MuiToggleButton)({
-    width: "100%",
-    color: 'white',
-    backgroundColor: '#B78D5A',
-    fontSize: 16,
-    textTransform: 'none',
-    border: "1px solid #956829",
-    borderRadius: 15,
-    "&.Mui-selected, &.Mui-selected:hover": {
-        color: "white",
-        backgroundColor: '#956829',
-    },
-    "&:not(.Mui-selected):hover": {
-        color: 'white',
-        backgroundColor: '#956829',
-    },
-    "&:hover": {
-        backgroundColor: '#956829',
-    },
-});
+const BUTTON =
+    "flex w-full flex-col items-center justify-center rounded-2xl border border-primary px-4 py-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:text-lg";
 
-const SelectProduct = ({ selectedButton, handleButtonClick }) => {
-
-    return (
-        <div className='bg-footer w-full flex flex-col justify-center items-center p-8 gap-4 rounded-xl shadow-lg'>
-            <p className='manrope-regular text-black text-xl text-center max-w-[500px]'>Unlock <span className='text-primary'>5 to 8 pivotal insights, ideas, or concepts</span> extracted word by word from any book.</p>
-            <div className='w-full flex gap-2 sm:gap-4 flex-col sm:flex-row manrope-semibold text-md sm:text-lg max-w-[200px] sm:max-w-none'>
-                <ToggleButton
-                    value={1}
-                    selected={selectedButton === 1}
-                    onClick={() => handleButtonClick(1)}
-                    style={{
-                        backgroundColor: selectedButton == null ? '#956829' : ''
-                    }}
-                >
-                    Any 10 books from <br /> 1 category <br /> £29
-                </ToggleButton>
-                <ToggleButton
-                    value={2}
-                    selected={selectedButton === 2}
-                    onClick={() => handleButtonClick(2)}
-                    style={{
-                        backgroundColor: selectedButton == null ? '#956829' : ''
-                    }}
-                >
-                    Any 10 books from <br /> 1-3 categories <br /> £49
-                </ToggleButton>
-                <ToggleButton
-                    value={3}
-                    selected={selectedButton === 3}
-                    onClick={() => handleButtonClick(3)}
-                    style={{
-                        backgroundColor: selectedButton == null ? '#956829' : ''
-                    }}
-                >
-                    Any 30 books from <br /> any category <br /> £59
-                </ToggleButton>
-            </div>
-            <p className='manrope-regular text-black text-sm text-center max-w-[500px]'>Downloadable as: PDF and Word</p>
+// The plan picker. Clicking the chosen plan again deselects it.
+const SelectProduct = ({ planId, handlePlanClick }) => (
+    <div className="flex w-full flex-col items-center justify-center gap-4 rounded-xl bg-surface p-8 shadow-lg">
+        <p className="max-w-[500px] text-center text-xl">
+            Unlock <span className="text-primary">5 to 8 pivotal insights, ideas, or concepts</span> extracted word by word from any book.
+        </p>
+        <div role="group" aria-label="Choose a plan" className="flex w-full max-w-[200px] flex-col gap-2 sm:max-w-none sm:flex-row sm:gap-4">
+            {PLAN_LIST.map((plan) => {
+                const selected = plan.id === planId;
+                return (
+                    <button
+                        key={plan.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => handlePlanClick(plan.id)}
+                        className={`${BUTTON} ${selected ? "bg-primary text-white shadow-inner" : "bg-canvas text-ink hover:bg-primary/10"}`}
+                    >
+                        <span>Any {plan.books} books from</span>
+                        <span>{plan.categoryLabel}</span>
+                        <span>{plan.price}</span>
+                    </button>
+                );
+            })}
         </div>
-    )
-}
+        <p className="max-w-[500px] text-center text-sm">Downloadable as: PDF and Word</p>
+    </div>
+);
 
 export default SelectProduct;

@@ -1,32 +1,19 @@
-import { useRef } from 'react';
-import { Modal } from '@mui/material';
-import Shelf from './Shelf';
+import Modal from "@mui/material/Modal";
+import { useReadingList } from "../../context/ReadingListContext";
+import Shelf from "./Shelf";
 
-const ReadingListModal = ({ open, handleClose }) => {
-    const shelfRef = useRef();
+/** The shelf in a scrollable modal, for pages other than home. */
+export default function ReadingListModal({ open, onClose }) {
+    const { details } = useReadingList();
 
     return (
-        <Modal
-            open={open}
-            onClose={handleClose}
-            sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: 2,
-            }}
-        >
+        <Modal open={open} onClose={onClose} sx={{ display: "flex", alignItems: "center", justifyContent: "center", m: 2 }}>
             <div
-                style={{
-                    maxHeight: '90vh',
-                    overflowY: 'auto',
-                }}
-                className='rounded-xl scrollbar-thin scrollbar-webkit'
+                tabIndex={-1}
+                className="max-h-[90vh] w-full max-w-[680px] overflow-y-auto rounded-xl outline-hidden scrollbar-themed"
             >
-                <Shelf ref={shelfRef} />
+                {details && <Shelf />}
             </div>
         </Modal>
     );
-};
-
-export default ReadingListModal;
+}

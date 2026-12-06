@@ -1,25 +1,17 @@
+import Logo from "../../assets/logos/Logo.svg";
 
-import Logo from '../../assets/logos/Logo.svg';
+const CONTACT_EMAIL = "contact.maiznadeem@gmail.com";
 
-const Footer = () => {
-
-    const currentYear = new Date().getFullYear();
-
+export default function Footer() {
     return (
-        <footer className="flex items-center justify-center bg-footer py-4 text-white text-center w-full">
-            <div className="container mx-auto">
-                <img
-                    src={Logo}
-                    alt="Logo"
-                    className="mx-auto h-16 md:h-24 w-auto mb-4"
-                />
-                <div className='flex flex-col gap-1'>
-                    <p className="manrope-regular text-xs text-black">contact.maiznadeem@gmail.com</p>
-                    <p className="manrope-regular text-xs text-black">Copyright &copy; {currentYear}. All rights reserved.</p>
-                </div>
+        <footer className="mt-16 w-full bg-surface py-6 text-center text-xs">
+            <img src={Logo} alt="Great Read" className="mx-auto mb-4 h-16 w-auto md:h-24" />
+            <div className="flex flex-col gap-1">
+                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-primary hover:underline">
+                    {CONTACT_EMAIL}
+                </a>
+                <p>Copyright &copy; {new Date().getFullYear()}. All rights reserved.</p>
             </div>
         </footer>
     );
-};
-
-export default Footer;
+}

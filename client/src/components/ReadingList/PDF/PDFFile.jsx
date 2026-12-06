@@ -72,14 +72,14 @@ const styles = StyleSheet.create({
 
 });
 
-const PDFFile = ({ name, period, goal, books, selected }) => (
+const PDFFile = ({ name, period, books }) => (
     <Document>
         <Page size="A4" style={styles.page}>
             <View style={styles.pageInside}>
             <View style={styles.logoView}>
                 <Image src={Logo} alt='Logo' style={styles.logo} />
             </View>
-            <Text style={styles.text}>Hi <Text style={styles.textBold}>{name}</Text>, your reading length is <Text style={styles.textBold}>{period}</Text> and you have selected <Text style={styles.textBold}>{goal === 1 ? '1 book' : `${selected} books`}</Text>.</Text>
+            <Text style={styles.text}>Hi <Text style={styles.textBold}>{name}</Text>, your reading length is <Text style={styles.textBold}>{period}</Text> and you have selected <Text style={styles.textBold}>{books.length === 1 ? '1 book' : `${books.length} books`}</Text>.</Text>
             <View style={styles.imageGrid}>
                 {books.map((book, index) => (
                     <View key={index} style={styles.imageContainer}>
