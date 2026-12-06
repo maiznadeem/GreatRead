@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
+import Box from "@mui/material/Box";
 import Fab from "@mui/material/Fab";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 
-import Banner from "../components/Banner/Banner";
-import Books from "../components/Books/Books";
-import ReadingList from "../components/ReadingList/ReadingList";
-import ReadingListModal from "../components/ReadingList/ReadingListModal";
-import { useReadingList } from "../context/ReadingListContext";
+import Banner from "../features/home/Banner";
+import HomeCatalogue from "../features/home/HomeCatalogue";
+import ReadingList from "../features/reading-list/ReadingList";
+import ReadingListModal from "../features/reading-list/ReadingListModal";
+import { useReadingList } from "../features/reading-list/ReadingListContext";
 
 export default function HomePage() {
     const { isOpen, details } = useReadingList();
@@ -22,10 +23,10 @@ export default function HomePage() {
     };
 
     return (
-        <div className="px-4 pt-2 sm:px-8 sm:pt-6">
+        <Box sx={{ px: { xs: 2, sm: 4 }, pt: { xs: 1, sm: 3 } }}>
             <Banner onSelectTopPick={handleSelectTopPick} />
             <AnimatePresence>{isOpen && <ReadingList key="reading-list" />}</AnimatePresence>
-            <Books key={catalogue.key} initialSearch={catalogue.search} />
+            <HomeCatalogue key={catalogue.key} initialSearch={catalogue.search} />
             {isOpen && details && (
                 <>
                     <Fab
@@ -39,6 +40,6 @@ export default function HomePage() {
                     <ReadingListModal open={shelfOpen} onClose={() => setShelfOpen(false)} />
                 </>
             )}
-        </div>
+        </Box>
     );
 }
