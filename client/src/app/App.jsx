@@ -21,6 +21,7 @@ export default function App() {
                             <Route path="/" element={<Layout />}>
                                 <Route index element={<HomePage />} />
                                 <Route path="notes" element={<NotesPage />} />
+                                {/* A new route also goes in ROUTES in vite.config.js, or it answers 404. */}
                                 <Route path="*" element={<NotFoundPage />} />
                             </Route>
                         </Routes>
