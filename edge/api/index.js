@@ -10,6 +10,8 @@ const routeOf = (pathname) => {
     return first ? `/${first}/*` : '/';
 };
 
+const ROBOTS = 'User-agent: *\nDisallow: /\n';
+
 export default {
     async fetch(request, env) {
         const started = Date.now();
@@ -35,6 +37,15 @@ export default {
             msg: 'forwarded to origin', method: request.method, route: routeOf(url.pathname), status,
             ms: Date.now() - started, ...extra,
         }));
+
+        // The API has nothing to crawl. Answering here keeps crawlers, and the zone's managed robots.txt refresh,
+        // from waking a cold Cloud Run instance just to get a 404.
+        if (url.pathname === '/robots.txt' && (request.method === 'GET' || request.method === 'HEAD')) {
+            line('debug', 200, { msg: 'answered at edge' });
+            return new Response(request.method === 'GET' ? ROBOTS : null, {
+                headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400' },
+            });
+        }
 
         try {
             const response = await fetch(target, {
